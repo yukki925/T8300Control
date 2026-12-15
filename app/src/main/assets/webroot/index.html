@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>T8300 Control</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div>
+        <h1>T8300 Control</h1>
+        <p class="sub" id="socLine">Unisoc T8300 · v3.2.2</p>
+      </div>
+      <div class="top-actions">
+        <button id="btnLive" class="chip-btn active" type="button">Live</button>
+        <span id="statusBadge" class="badge off">STANDAR</span>
+      </div>
+    </header>
+
+    <div id="bridgeAlert" class="alert" style="display:none"></div>
+
+    <section class="card hero">
+      <div class="row-between">
+        <div>
+          <div class="label">Profil Otomatis</div>
+          <div class="val" id="profileLabel">Seimbang</div>
+        </div>
+        <select id="selProfile" class="select">
+          <option value="balanced">Seimbang</option>
+          <option value="performance">Performa</option>
+          <option value="extreme">Maksimal</option>
+          <option value="battery">Hemat</option>
+        </select>
+      </div>
+      <div class="btn-row">
+        <button id="btnApply" class="btn primary" type="button">Aktifkan</button>
+        <button id="btnRestore" class="btn ghost" type="button">Pulihkan</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnClean" class="btn secondary" type="button">Bersihkan RAM</button>
+        <button id="btnResetUi" class="btn secondary" type="button">Restart SystemUI</button>
+      </div>
+    </section>
+
+    <section class="tele-grid">
+      <div class="tele-card">
+        <div class="tele-title">CPU &amp; RAM</div>
+        <div class="tele-val" id="tCpu">--</div>
+        <div class="tele-sub" id="tRam">Daemon: --</div>
+      </div>
+      <div class="tele-card">
+        <div class="tele-title">Baterai &amp; Suhu</div>
+        <div class="tele-val" id="tBatt">--</div>
+        <div class="tele-sub" id="tPwr">--</div>
+      </div>
+      <div class="tele-card">
+        <div class="tele-title">Layar</div>
+        <div class="tele-val" id="tDisp">--</div>
+        <div class="tele-sub" id="tHz">Hz: --</div>
+      </div>
+      <div class="tele-card">
+        <div class="tele-title">Jaringan &amp; Game</div>
+        <div class="tele-val" id="tNet">--</div>
+        <div class="tele-sub" id="tGame">Game: --</div>
+      </div>
+    </section>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="otomasi" type="button">Otomasi</button>
+      <button class="tab" data-tab="auditlog" type="button">Audit &amp; Log</button>
+    </nav>
+
+    <!-- TAB 1: OTOMASI -->
+    <main id="tab-otomasi" class="tab-panel active">
+      <section class="card">
+        <div class="row-between" style="margin-bottom:4px;">
+          <h2>Otomasi Inti</h2>
+          <select id="selSafeTemp" class="select">
+            <option value="42">Batas 42°C</option>
+            <option value="45">Batas 45°C</option>
+            <option value="48">Batas 48°C</option>
+            <option value="50">Batas 50°C</option>
+          </select>
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div class="sw-title">Otomasi Sistem</div>
+            <div class="sw-desc">Atur RAM, eMMC TRIM/Dex, CPU, visual, kamera &amp; DTS sesuai profil</div>
+          </div>
+          <input type="checkbox" id="swCore" class="toggle" />
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div class="sw-title">Proteksi Suhu Otomatis</div>
+            <div class="sw-desc">Lepas beban performa saat suhu baterai &ge; batas (pulih turun 3°C)</div>
+          </div>
+          <input type="checkbox" id="swTherm" class="toggle" />
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div class="sw-title">Override Status Termal</div>
+            <div class="sw-desc">Opt-in: cegah aplikasi menurunkan beban sendiri (suhu bisa lebih tinggi)</div>
+          </div>
+          <input type="checkbox" id="swOverride" class="toggle" />
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div class="sw-title">Mode Pengisian Otomatis</div>
+            <div class="sw-desc">Otomatis 60 Hz &amp; bersihkan latar saat charger terpasang</div>
+          </div>
+          <input type="checkbox" id="swChargeAuto" class="toggle" />
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div class="sw-title">Mode Game Otomatis</div>
+            <div class="sw-desc">Boost otomatis (skala 0.8x, 90 FPS) saat game terdaftar dibuka</div>
+          </div>
+          <input type="checkbox" id="swGameAuto" class="toggle" />
+        </div>
+
+        <div class="switch-row">
+          <div>
+            <div class="sw-title">Otomasi Jaringan</div>
+            <div class="sw-desc">Wi-Fi low-latency, offload hotspot, dan scan latar hemat daya</div>
+          </div>
+          <input type="checkbox" id="swNet" class="toggle" />
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="row-between">
+          <h2>Engine Game &amp; Pintasan</h2>
+          <button id="btnLoadApps" class="chip-btn" type="button">Pilih Game</button>
+        </div>
+        <div class="row-between" style="margin-top:8px;">
+          <span class="sw-desc">Game API (Magic Tuner)</span>
+          <div class="top-actions">
+            <select id="selGameScale" class="select">
+              <option value="1.0">1.0x</option>
+              <option value="0.9">0.9x</option>
+              <option value="0.8">0.8x</option>
+              <option value="0.7">0.7x</option>
+              <option value="0.6">0.6x</option>
+              <option value="0.5">0.5x</option>
+            </select>
+            <select id="selGameFps" class="select">
+              <option value="60">60 FPS</option>
+              <option value="90">90 FPS</option>
+              <option value="120">120 FPS</option>
+            </select>
+          </div>
+        </div>
+        <input id="inpFilter" class="input" style="display:none;margin-top:8px;" placeholder="Cari paket..." />
+        <div id="gamesBox" class="audit-list" style="display:none"></div>
+        <div class="btn-row">
+          <button id="btnEmmcBoost" class="btn secondary" type="button">TRIM &amp; Dex Recompile</button>
+          <button class="btn secondary em-nav" data-item="Power Dissipation Setting" type="button">Power Dissipation</button>
+          <button class="btn secondary em-nav" data-item="Performance Utils" type="button">Perf Utils</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Layar &amp; Private DNS</h2>
+        <div class="label">Refresh rate</div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button class="btn secondary disp-hz" data-hz="auto" type="button">Auto</button>
+          <button class="btn secondary disp-hz" data-hz="60" type="button">60 Hz</button>
+          <button class="btn secondary disp-hz" data-hz="90" type="button">90 Hz</button>
+          <button class="btn secondary disp-hz" data-hz="max" type="button">Maks</button>
+        </div>
+        <div class="label" style="margin-top:10px;">Resolusi &amp; DPI</div>
+        <div class="btn-row" style="margin-top:6px;">
+          <button class="btn secondary disp-pre" data-pre="stock" type="button">Standar</button>
+          <button class="btn secondary disp-pre" data-pre="crisp" type="button">Padat 88%</button>
+          <button class="btn secondary disp-pre" data-pre="perf" type="button">Ringan 80%</button>
+        </div>
+        <div class="row-between" style="margin-top:12px;">
+          <span class="sw-title">Private DNS</span>
+          <select id="selDns" class="select">
+            <option value="keep">Tidak diubah</option>
+            <option value="hitoha">gg.hitoha.moe</option>
+            <option value="tiar">doh.tiar.app</option>
+            <option value="cloudflare">Cloudflare</option>
+            <option value="google">Google</option>
+            <option value="quad9">Quad9</option>
+            <option value="adguard">AdGuard</option>
+            <option value="custom">Kustom...</option>
+            <option value="off">Matikan</option>
+          </select>
+        </div>
+        <div id="dnsCustomRow" class="row-between" style="margin-top:8px;display:none;">
+          <input id="inpDnsHost" class="input" placeholder="dns.contoh.com" autocapitalize="none" autocomplete="off" spellcheck="false" />
+          <button id="btnDnsApply" class="btn secondary" style="flex:0 0 auto;" type="button">Terapkan</button>
+        </div>
+        <div class="hint">DNS aktif: <span id="dnsNow">--</span></div>
+      </section>
+    </main>
+
+    <!-- TAB 2: AUDIT & LOG -->
+    <main id="tab-auditlog" class="tab-panel">
+      <section class="card">
+        <div class="row-between">
+          <h2>Audit Read-Back</h2>
+          <button id="btnRefreshAudit" class="chip-btn" type="button">Segarkan</button>
+        </div>
+        <div id="auditList" class="audit-list">Memuat audit...</div>
+      </section>
+
+      <section class="card">
+        <div class="row-between">
+          <h2>Log Aktivitas</h2>
+          <div class="top-actions">
+            <button id="btnCopyLog" class="chip-btn" type="button">Salin</button>
+            <button id="btnClearLog" class="chip-btn" type="button">Hapus</button>
+          </div>
+        </div>
+        <pre id="logBox" class="log-box">Memuat log...</pre>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" style="display:none"></div>
+
+  <div id="confirmBox" class="modal" style="display:none">
+    <div class="modal-card">
+      <div id="confirmText" class="modal-text"></div>
+      <div class="btn-row">
+        <button id="confirmNo" class="btn ghost" type="button">Batal</button>
+        <button id="confirmYes" class="btn primary" type="button">Lanjutkan</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
